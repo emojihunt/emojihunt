@@ -1,12 +1,13 @@
 # syntax = btidor/syntax
 
-FROM mcr.microsoft.com/vscode/devcontainers/base:noble
+FROM mcr.microsoft.com/vscode/devcontainers/base:resolute
+ARG TARGETARCH
 
 COPY *.sources /etc/apt/sources.list.d/
 ADD --apt nodejs python3-pip sqlite3
 
 # Install Go
-RUN (curl -sL https://golang.org/dl/go1.25.1.linux-amd64.tar.gz | tar xzC /usr/local) && \
+RUN (curl -sL "https://golang.org/dl/go1.27.5.linux-${TARGETARCH}.tar.gz" | tar xzC /usr/local) && \
     (echo 'PATH=$PATH:/usr/local/go/bin' >> /home/vscode/.profile) && \
     GOPATH=/usr/local/go PATH=$PATH:/usr/local/go/bin go install \
          github.com/sqlc-dev/sqlc/cmd/sqlc@latest
