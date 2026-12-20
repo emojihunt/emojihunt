@@ -216,7 +216,8 @@ func (s *Server) HuntbotMiddleware(next echo.HandlerFunc) echo.HandlerFunc {
 }
 
 func (s *Server) ErrorHandler(err error, c echo.Context) {
-	if _, ok := err.(*websocket.CloseError); ok {
+	if websocket.IsCloseError(
+		err, websocket.CloseNormalClosure, websocket.CloseGoingAway) {
 		// Ignore ordinary websocket closure
 	} else if v, ok := err.(net.Error); ok && v.Timeout() {
 		// Ignore ping-timed-out error
