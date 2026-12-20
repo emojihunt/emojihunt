@@ -59,10 +59,11 @@ func (change PuzzleChange) SyncMessage() LiveSyncMessage {
 	var msg = LiveSyncMessage{ChangeID: change.ChangeID}
 	if change.After == nil {
 		msg.Kind = status.SyncKindDelete
-		msg.Puzzle = &Puzzle{ID: change.Before.ID}
+		msg.Puzzle = &RawPuzzle{ID: change.Before.ID}
 	} else {
+		var raw = change.After.RawPuzzle()
 		msg.Kind = status.SyncKindUpsert
-		msg.Puzzle = change.After
+		msg.Puzzle = &raw
 	}
 	return msg
 }
@@ -138,7 +139,7 @@ func (p Puzzle) RawPuzzle() RawPuzzle {
 type LiveSyncMessage struct {
 	ChangeID int64           `json:"change_id"`
 	Kind     status.SyncKind `json:"kind"`
-	Puzzle   *Puzzle         `json:"puzzle,omitempty"`
+	Puzzle   *RawPuzzle      `json:"puzzle,omitempty"`
 	Round    *Round          `json:"round,omitempty"`
 }
 

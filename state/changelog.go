@@ -22,13 +22,13 @@ func (c *Client) Changes(ctx context.Context) ([]LiveSyncMessage, error) {
 		if change.Puzzle != nil {
 			err := json.Unmarshal(change.Puzzle, &msg.Puzzle)
 			if err != nil {
-				return nil, err
+				return nil, xerrors.Errorf("json.Unmarshal puzzle: %w", err)
 			}
 		}
 		if change.Round != nil {
 			err := json.Unmarshal(change.Round, &msg.Round)
 			if err != nil {
-				return nil, err
+				return nil, xerrors.Errorf("json.Unmarshal round: %w", err)
 			}
 		}
 		result = append(result, msg)
