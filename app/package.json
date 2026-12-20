@@ -12,15 +12,16 @@
   "devDependencies": {
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/heroicons-solid": "^1.2.1",
-    "@nuxt/devtools": "^2.7.0",
-    "@nuxt/icon": "^2.1.0",
-    "@nuxt/ui": "^4.2.0",
-    "@types/remarkable": "^2.0.8",
-    "colorjs.io": "^0.5.2",
+    "@nuxt/devtools": "^4.3.0",
+    "@nuxt/icon": "^2.6.5",
+    "@nuxt/ui": "^4.13.3",
+    "@types/remarkable": "^2.0.9",
+    "colorjs.io": "^0.7.1",
     "emoji-mart-vue-fast": "^15.0.5",
-    "nuxt": "^4.2.1",
+    "h3": "^1.15.11",
+    "nuxt": "^4.7.1",
     "remarkable": "^2.0.1",
-    "vue": "^3.5.24",
-    "vue-router": "^4.6.3"
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
   }
 }
