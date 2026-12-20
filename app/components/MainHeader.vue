@@ -25,8 +25,8 @@ const color = computed(() =>
   filter.value ? "oklch(78% 0.19 245deg)" : "oklch(92% 0.006 265deg)");
 defineExpose({ filter });
 
-const ably = useTemplateRef("ably");
-onMounted(() => setTimeout(() => ably.value?.classList.add("ready"), 2500));
+const live = useTemplateRef("live");
+onMounted(() => setTimeout(() => live.value?.classList.add("ready"), 2500));
 </script>
 
 <template>
@@ -71,7 +71,7 @@ onMounted(() => setTimeout(() => ably.value?.classList.add("ready"), 2500));
         </UFormField>
       </div>
       <div class="flex-spacer"></div>
-      <div class="ably" ref="ably">
+      <div class="live" ref="live">
         <ETooltip v-if="!connected" text="Live updates paused. Connecting..." side="left">
           <Icon name="i-heroicons-bolt-slash" />
         </ETooltip>
@@ -147,7 +147,7 @@ p.dot {
   margin: 2px 3px;
 }
 
-.ably {
+.live {
   justify-content: right;
 }
 
@@ -202,11 +202,11 @@ p.dot:before {
 }
 
 /* Animation */
-.ably span {
+.live span {
   opacity: 0%;
 }
 
-.ably.ready span {
+.live.ready span {
   /* https://stackoverflow.com/a/16344389 */
   animation: blink 1.5s step-start infinite;
 }

@@ -8,7 +8,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ably/ably-go/ably"
 	"github.com/bwmarrin/discordgo"
 	"github.com/emojihunt/emojihunt/state"
 	"golang.org/x/xerrors"
@@ -38,8 +37,6 @@ var ProdConfig = Config{
 	TeamCategoryID:    "925929203537416293",
 }
 
-const ablyChannelName = "discord"
-
 type Client struct {
 	main  context.Context
 	s     *discordgo.Session
@@ -58,7 +55,6 @@ type Client struct {
 	// setting the variables above.
 	mutex sync.Mutex
 
-	ably                      *ably.RealtimeChannel
 	commandsRegistered        bool
 	channelCache              map[string]*discordgo.Channel
 	memberCache               map[string]*discordgo.Member
@@ -69,7 +65,7 @@ type Client struct {
 }
 
 func Connect(ctx context.Context, prod bool, state *state.Client,
-	ably *ably.Realtime, wg *sync.WaitGroup) *Client {
+	wg *sync.WaitGroup) *Client {
 	// Initialize discordgo client
 	token, ok := os.LookupEnv("DISCORD_TOKEN")
 	if !ok {
@@ -101,7 +97,6 @@ func Connect(ctx context.Context, prod bool, state *state.Client,
 		s:                         s,
 		state:                     state,
 		TeamCategoryID:            config.TeamCategoryID,
-		ably:                      ably.Channels.Get(ablyChannelName),
 		botsByCommand:             make(map[string]*botRegistration),
 		channelCache:              make(map[string]*discordgo.Channel),
 		scheduledEventsLastUpdate: time.Now().Add(-24 * time.Hour),

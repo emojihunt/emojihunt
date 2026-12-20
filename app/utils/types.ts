@@ -160,13 +160,13 @@ export type VoiceRoom = {
   name: string;
 };
 
-export type ConnectionState = "connected" | "disconnected" | "broken" | "dead";
+export type ConnectionState = "connected" | "disconnected" | "dead";
 
 export type StatusMessage =
   | { event: "start", id: string; puzzle: number | null; }
   | { event: "activity", id: string, puzzle: number, active: boolean; };
 
-export type AblyWorkerMessage =
+export type LiveWorkerMessage =
   | { event: "_"; state: ConnectionState; }
   | { event: "m"; data: DiscordMessage; }
   | { event: "presence", data: PresenceMessage; }

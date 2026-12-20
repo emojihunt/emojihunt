@@ -46,7 +46,7 @@ type Server struct {
 	server  bool // is the api server attached
 
 	settings *client.SettingsMessage  // cache the last settings message
-	rewind   []*state.AblySyncMessage // cache recent sync messages
+	rewind   []*state.LiveSyncMessage // cache recent sync messages
 	sheets   map[string]time.Time
 	users    map[string][2]string
 

@@ -168,7 +168,7 @@ func (s *Server) Receive(c echo.Context) error {
 				}
 				switch msg.EventType() {
 				case state.EventTypeSync:
-					var v = msg.(*state.AblySyncMessage)
+					var v = msg.(*state.LiveSyncMessage)
 					if searching {
 						// Trying to fix a discontinuity
 						if v.ChangeID < latest {

@@ -1,5 +1,5 @@
 import type {
-  AblyWorkerMessage, PresenceMessage, ConnectionState, StatusMessage,
+  LiveWorkerMessage, PresenceMessage, ConnectionState, StatusMessage,
   SyncMessage, User,
 } from './utils/types';
 
@@ -25,12 +25,12 @@ let backoff = 1500;
 //
 type AbstractPort = MessagePort | DedicatedWorkerGlobalScope;
 const ports: Map<string, [AbstractPort, number | null]> = new Map();
-const unicast = (p: AbstractPort, m: AblyWorkerMessage) => p.postMessage(m);
-const broadcast = (m: AblyWorkerMessage) => ports.forEach(([p, _]) => p.postMessage(m));
-const broadcastHome = (m: AblyWorkerMessage) => (
+const unicast = (p: AbstractPort, m: LiveWorkerMessage) => p.postMessage(m);
+const broadcast = (m: LiveWorkerMessage) => ports.forEach(([p, _]) => p.postMessage(m));
+const broadcastHome = (m: LiveWorkerMessage) => (
   ports.forEach(([p, z]) => (z === null) && p.postMessage(m))
 );
-const broadcastPuzzles = (m: AblyWorkerMessage) => (
+const broadcastPuzzles = (m: LiveWorkerMessage) => (
   ports.forEach(([p, z]) => (z !== null) && p.postMessage(m))
 );
 
@@ -136,7 +136,7 @@ const reconnect = () => new Promise((resolve) => {
   ws.addEventListener("error", (e) => resolve(e));
 
   ws.addEventListener("message", (e) => {
-    const msg = JSON.parse(e.data) as AblyWorkerMessage;
+    const msg = JSON.parse(e.data) as LiveWorkerMessage;
     backoff = 1500; // only reset after first successful message
     switch (msg.event) {
       case "_":

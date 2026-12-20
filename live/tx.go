@@ -107,7 +107,7 @@ func (s *Server) handle(msg state.LiveMessage) {
 	case *client.SettingsMessage:
 		log.Printf("tx: %#v", msg)
 		s.settings = v
-	case *state.AblySyncMessage:
+	case *state.LiveSyncMessage:
 		if v.Puzzle != nil {
 			log.Printf("tx: puzzle: %d %s %#v", v.ChangeID, v.Kind, v.Puzzle)
 		} else {

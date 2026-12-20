@@ -13,17 +13,14 @@ type SettingsMessage struct {
 	HuntCredentials string `json:"hunt_credentials"`
 	LogisticsURL    string `json:"logistics_url"`
 
-	DiscordGuild string `json:"discord_guild"`
-	NextHunt     string `json:"next_hunt"` // work around Ably bug
+	DiscordGuild string     `json:"discord_guild"`
+	NextHunt     *time.Time `json:"next_hunt"`
 
 	VoiceRooms map[string]string `json:"voice_rooms"`
 }
 
 func (c *Client) ComputeMeta(discovery state.DiscoveryConfig) SettingsMessage {
-	var nextHunt string
-	if raw, _ := huntyet.NextHunt(time.Now()); raw != nil {
-		nextHunt = raw.Format(time.RFC3339)
-	}
+	nextHunt, _ := huntyet.NextHunt(time.Now())
 	return SettingsMessage{
 		HuntName:        discovery.HuntName,
 		HuntURL:         discovery.HuntURL,

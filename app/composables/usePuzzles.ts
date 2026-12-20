@@ -274,7 +274,7 @@ export async function initializePuzzles(pageId: number | null): Promise<State> {
     );
     m.delete?.forEach((k) => users.delete(k));
   };
-  const [connected, active] = useAbly(
+  const [connected, active] = useLive(
     pageId, onDiscord, onPresence, onSettings, onSheets, onSync, onUsers,
   );
 

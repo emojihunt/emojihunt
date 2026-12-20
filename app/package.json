@@ -16,7 +16,6 @@
     "@nuxt/icon": "^2.1.0",
     "@nuxt/ui": "^4.2.0",
     "@types/remarkable": "^2.0.8",
-    "ably": "^2.14.0",
     "colorjs.io": "^0.5.2",
     "emoji-mart-vue-fast": "^15.0.5",
     "nuxt": "^4.2.1",

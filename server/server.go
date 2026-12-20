@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ably/ably-go/ably"
 	"github.com/emojihunt/emojihunt/discord"
 	live "github.com/emojihunt/emojihunt/live/client"
 	"github.com/emojihunt/emojihunt/state"
@@ -26,7 +25,6 @@ import (
 )
 
 type Server struct {
-	ably    *ably.Realtime
 	discord *discord.Client
 	echo    *echo.Echo
 	live    *live.Client
@@ -43,12 +41,10 @@ type IDParams struct {
 	ID int64 `param:"id"`
 }
 
-func Start(ctx context.Context, prod bool, ably *ably.Realtime,
-	discord *discord.Client, live *live.Client, state *state.Client,
-	syncer *syncer.Client) Server {
+func Start(ctx context.Context, prod bool, discord *discord.Client,
+	live *live.Client, state *state.Client, syncer *syncer.Client) Server {
 	var e = echo.New()
 	var s = Server{
-		ably:    ably,
 		discord: discord,
 		echo:    e,
 		live:    live,
@@ -111,7 +107,6 @@ func Start(ctx context.Context, prod bool, ably *ably.Realtime,
 	rg.DELETE("/:id", s.DeleteRound)
 
 	e.GET("/home", s.ListHome, s.cookie.AuthenticationMiddleware)
-	e.POST("/ably", s.RequestAblyToken, s.cookie.AuthenticationMiddleware)
 	e.GET("/discovery", s.GetDiscovery, s.cookie.AuthenticationMiddleware)
 	e.POST("/discovery", s.UpdateDiscovery, s.cookie.AuthenticationMiddleware)
 	e.POST("/discovery/test", s.TestDiscovery, s.cookie.AuthenticationMiddleware)

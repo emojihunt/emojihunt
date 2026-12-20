@@ -23,11 +23,11 @@ func ReadMessage(ws *websocket.Conn) (state.LiveMessage, error) {
 	var dst any
 	switch raw.Event {
 	case state.EventTypeDiscord:
-		dst = new(discord.AblyMessage)
+		dst = new(discord.LiveMessage)
 	case state.EventTypeSettings:
 		dst = new(SettingsMessage)
 	case state.EventTypeSync:
-		dst = new(state.AblySyncMessage)
+		dst = new(state.LiveSyncMessage)
 	case state.EventTypeUsers:
 		dst = new(discord.UsersMessage)
 	default:

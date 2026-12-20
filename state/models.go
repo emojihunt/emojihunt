@@ -40,14 +40,14 @@ func (p Puzzle) Mention() string {
 }
 
 type PuzzleRoundChange interface {
-	SyncMessage() AblySyncMessage
+	SyncMessage() LiveSyncMessage
 }
 
 type PuzzleChange struct {
 	Before *Puzzle
 	After  *Puzzle
 
-	// If zero, don't broadcast the change to Ably.
+	// If zero, don't broadcast the change.
 	ChangeID int64
 
 	// An optional channel to notify on completion. Only set when called from a
@@ -55,15 +55,14 @@ type PuzzleChange struct {
 	BotComplete chan error
 }
 
-func (change PuzzleChange) SyncMessage() AblySyncMessage {
-	var msg = AblySyncMessage{ChangeID: change.ChangeID}
+func (change PuzzleChange) SyncMessage() LiveSyncMessage {
+	var msg = LiveSyncMessage{ChangeID: change.ChangeID}
 	if change.After == nil {
-		msg.Kind = status.AblyKindDelete
-		msg.Puzzle = &AblyPuzzle{ID: change.Before.ID}
+		msg.Kind = status.SyncKindDelete
+		msg.Puzzle = &Puzzle{ID: change.Before.ID}
 	} else {
-		var encoded = change.After.AblyPuzzle()
-		msg.Kind = status.AblyKindUpsert
-		msg.Puzzle = &encoded
+		msg.Kind = status.SyncKindUpsert
+		msg.Puzzle = change.After
 	}
 	return msg
 }
@@ -74,13 +73,13 @@ type RoundChange struct {
 	ChangeID int64
 }
 
-func (change RoundChange) SyncMessage() AblySyncMessage {
-	var msg = AblySyncMessage{ChangeID: change.ChangeID}
+func (change RoundChange) SyncMessage() LiveSyncMessage {
+	var msg = LiveSyncMessage{ChangeID: change.ChangeID}
 	if change.After == nil {
-		msg.Kind = status.AblyKindDelete
+		msg.Kind = status.SyncKindDelete
 		msg.Round = &Round{ID: change.Before.ID}
 	} else {
-		msg.Kind = status.AblyKindUpsert
+		msg.Kind = status.SyncKindUpsert
 		msg.Round = change.After
 	}
 	return msg
@@ -136,48 +135,13 @@ func (p Puzzle) RawPuzzle() RawPuzzle {
 	}
 }
 
-// Works around an encoding bug involving time.Time
-type AblyPuzzle struct {
-	ID             int64         `json:"id"`
-	Name           string        `json:"name"`
-	Answer         string        `json:"answer"`
-	Round          int64         `json:"round"`
-	Status         status.Status `json:"status"`
-	Note           string        `json:"note"`
-	Location       string        `json:"location"`
-	PuzzleURL      string        `json:"puzzle_url"`
-	SpreadsheetID  string        `json:"spreadsheet_id"`
-	DiscordChannel string        `json:"discord_channel"`
-	Meta           bool          `json:"meta"`
-	VoiceRoom      string        `json:"voice_room"`
-	Reminder       string        `json:"reminder"`
-}
-
-type AblySyncMessage struct {
+type LiveSyncMessage struct {
 	ChangeID int64           `json:"change_id"`
-	Kind     status.AblyKind `json:"kind"`
-	Puzzle   *AblyPuzzle     `json:"puzzle,omitempty"`
+	Kind     status.SyncKind `json:"kind"`
+	Puzzle   *Puzzle         `json:"puzzle,omitempty"`
 	Round    *Round          `json:"round,omitempty"`
 }
 
-func (m AblySyncMessage) EventType() EventType {
+func (m LiveSyncMessage) EventType() EventType {
 	return EventTypeSync
-}
-
-func (p Puzzle) AblyPuzzle() AblyPuzzle {
-	return AblyPuzzle{
-		ID:             p.ID,
-		Name:           p.Name,
-		Answer:         p.Answer,
-		Round:          p.Round.ID,
-		Status:         p.Status,
-		Note:           p.Note,
-		Location:       p.Location,
-		PuzzleURL:      p.PuzzleURL,
-		SpreadsheetID:  p.SpreadsheetID,
-		DiscordChannel: p.DiscordChannel,
-		Meta:           p.Meta,
-		VoiceRoom:      p.VoiceRoom,
-		Reminder:       p.Reminder.Format(time.RFC3339),
-	}
 }

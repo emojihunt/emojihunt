@@ -1,9 +1,7 @@
-import AblySharedWorker from "~/ablyWorker?sharedworker";
-import AblyDedicatedWorker from "~/ablyWorker?worker";
 import LiveSharedWorker from "~/liveWorker?sharedworker";
 import LiveDedicatedWorker from "~/liveWorker?worker";
 import type {
-  AblyWorkerMessage, DiscordMessage, SettingsMessage, SyncMessage,
+  LiveWorkerMessage, DiscordMessage, SettingsMessage, SyncMessage,
   SheetsMessage, UsersMessage,
 } from "~/utils/types";
 
@@ -25,7 +23,7 @@ export default function (
   const active = ref<boolean>(true);
   let poisoned = false;
 
-  const onMessage = (e: MessageEvent<AblyWorkerMessage>) => {
+  const onMessage = (e: MessageEvent<LiveWorkerMessage>) => {
     switch (e.data.event) {
       case "_":
         switch (e.data.state) {
@@ -39,10 +37,6 @@ export default function (
           case "dead":
             console.warn("Live server got too far ahead. Reloading page...");
             window.location.reload();
-            break;
-          case "broken": // Ably only
-            console.warn("Connection lost. Will reload page when next online...");
-            poisoned = true;
             break;
           default:
             ((x: never) => console.error("Unknown client state:", x))(e.data.state);
@@ -73,28 +67,23 @@ export default function (
   const onError = (e: Event) => console.error("Worker Error:", e);
   onMounted(() => {
     if (previous.set && previous.puzzle !== puzzle) {
-      throw new Error(`useAbly: cannot change puzzle: ${previous} -> ${puzzle}`);
+      throw new Error(`useLive: cannot change puzzle: ${previous} -> ${puzzle}`);
     }
     previous = { set: true, puzzle };
 
     const id = crypto.randomUUID();
     let port: Worker | MessagePort;
-    const { newSyncBackend } = useAppConfig();
 
     // SharedWorker is only available on the client...
     if (typeof SharedWorker === "undefined") {
       // ...and isn't available in Chrome for Android.
-      const worker = newSyncBackend
-        ? new LiveDedicatedWorker({ name: "🌊🎨🎡 ·⚡⚡" })
-        : new AblyDedicatedWorker({ name: "🌊🎨🎡 ·⚡" });
+      const worker = new LiveDedicatedWorker({ name: "🌊🎨🎡 ·⚡⚡" });
       worker.addEventListener("message", onMessage);
       worker.addEventListener("error", onError);
       worker.postMessage({ event: "start", id, puzzle });
       port = worker;
     } else {
-      const worker = newSyncBackend
-        ? new LiveSharedWorker({ name: "🌊🎨🎡 ·⚡⚡" })
-        : new AblySharedWorker({ name: "🌊🎨🎡 ·⚡" });
+      const worker = new LiveSharedWorker({ name: "🌊🎨🎡 ·⚡⚡" });
       worker.port.addEventListener("message", onMessage);
       worker.port.addEventListener("error", onError);
       worker.port.start();

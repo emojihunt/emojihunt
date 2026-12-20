@@ -8,14 +8,14 @@ import (
 	"golang.org/x/xerrors"
 )
 
-func (c *Client) Changes(ctx context.Context) ([]AblySyncMessage, error) {
+func (c *Client) Changes(ctx context.Context) ([]LiveSyncMessage, error) {
 	changes, err := c.queries.ListChangelog(ctx)
 	if err != nil {
 		return nil, xerrors.Errorf("ListChangelog: %w", err)
 	}
-	var result []AblySyncMessage
+	var result []LiveSyncMessage
 	for _, change := range changes {
-		var msg = AblySyncMessage{
+		var msg = LiveSyncMessage{
 			ChangeID: change.ID,
 			Kind:     change.Kind,
 		}

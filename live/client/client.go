@@ -171,7 +171,7 @@ func (c *Client) watch(ctx context.Context) error {
 			select {
 			case msg := <-c.state.LiveMessage:
 				if msg.EventType() == state.EventTypeSync {
-					var v = msg.(state.AblySyncMessage)
+					var v = msg.(state.LiveSyncMessage)
 					if v.ChangeID <= latest {
 						log.Printf("out-of-order sync: %#v@%d", v, latest)
 						continue

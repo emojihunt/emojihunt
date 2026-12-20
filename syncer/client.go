@@ -6,7 +6,6 @@ import (
 	"log"
 	"sync"
 
-	"github.com/ably/ably-go/ably"
 	"github.com/bwmarrin/discordgo"
 	"github.com/emojihunt/emojihunt/discord"
 	"github.com/emojihunt/emojihunt/drive"
@@ -14,13 +13,11 @@ import (
 	"github.com/emojihunt/emojihunt/state"
 	"github.com/emojihunt/emojihunt/state/status"
 	"github.com/getsentry/sentry-go"
-	"golang.org/x/xerrors"
 )
 
 type Client struct {
 	RestartDiscovery chan bool
 
-	ably    *ably.RealtimeChannel
 	discord *discord.Client
 	drive   *drive.Client
 	live    *live.Client
@@ -30,13 +27,10 @@ type Client struct {
 	sortLock         sync.Mutex
 }
 
-const ablyChannelName = "huntbot"
-
-func New(ably *ably.Realtime, discord *discord.Client, drive *drive.Client,
-	live *live.Client, state *state.Client) *Client {
+func New(discord *discord.Client, drive *drive.Client, live *live.Client,
+	state *state.Client) *Client {
 	return &Client{
 		RestartDiscovery: make(chan bool),
-		ably:             ably.Channels.Get(ablyChannelName),
 		discord:          discord,
 		drive:            drive,
 		live:             live,
@@ -106,9 +100,6 @@ func (c *Client) TriggerDiscovery(ctx context.Context) error {
 
 	var message = c.live.ComputeMeta(config)
 	c.state.LiveMessage <- message
-	if err := c.ably.Publish(ctx, state.EventTypeSettings, message); err != nil {
-		return xerrors.Errorf("ably.Publish: %w", err)
-	}
 
 	var data discordgo.UpdateStatusData
 	if config.PuzzlesURL == "" {
@@ -131,13 +122,9 @@ func (c *Client) TriggerDiscovery(ctx context.Context) error {
 func (c *Client) TriggerPuzzle(ctx context.Context, change state.PuzzleChange) error {
 	puzzlesProcessed.Inc()
 	if change.ChangeID > 0 {
-		// Publish the update to Ably
+		// Sync the update to clients
 		var message = change.SyncMessage()
 		c.state.LiveMessage <- message
-		err := c.ably.Publish(ctx, state.EventTypeSync, message)
-		if err != nil {
-			return xerrors.Errorf("ably.Publish: %w", err)
-		}
 	}
 
 	if change.After == nil {
@@ -246,13 +233,9 @@ func (c *Client) TriggerPuzzle(ctx context.Context, change state.PuzzleChange) e
 func (c *Client) TriggerRound(ctx context.Context, change state.RoundChange) error {
 	roundsProcessed.Inc()
 	if change.ChangeID > 0 {
-		// Publish the update to Ably
+		// Sync the update to clients
 		var message = change.SyncMessage()
 		c.state.LiveMessage <- message
-		err := c.ably.Publish(ctx, state.EventTypeSync, message)
-		if err != nil {
-			return xerrors.Errorf("ably.Publish: %w", err)
-		}
 	}
 
 	if change.After == nil {

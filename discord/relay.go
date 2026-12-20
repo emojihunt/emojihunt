@@ -35,7 +35,7 @@ func (m *UsersMessage) EventType() state.EventType {
 
 // Message Handling
 
-type AblyMessage struct {
+type LiveMessage struct {
 	ID        string `json:"id"`
 	ChannelID string `json:"ch,omitempty"`
 	Author    string `json:"u,omitempty"`
@@ -43,7 +43,7 @@ type AblyMessage struct {
 	Content   string `json:"msg"` // don't omit (for deletes)
 }
 
-func (m AblyMessage) EventType() state.EventType {
+func (m LiveMessage) EventType() state.EventType {
 	return state.EventTypeDiscord
 }
 
@@ -54,7 +54,7 @@ func (c *Client) handleMessageCreate(
 		return nil
 	}
 	messagesRelayed.Inc()
-	var message = AblyMessage{
+	var message = LiveMessage{
 		ID:        m.Message.ID,
 		ChannelID: m.ChannelID,
 		Author:    c.DisplayName(m.Author),
@@ -62,7 +62,7 @@ func (c *Client) handleMessageCreate(
 		Content:   m.Message.Content,
 	}
 	c.state.LiveMessage <- message
-	return c.ably.Publish(ctx, state.EventTypeDiscord, message)
+	return nil
 }
 
 func (c *Client) handleMessageUpdate(
@@ -72,12 +72,12 @@ func (c *Client) handleMessageUpdate(
 		return nil
 	}
 	messagesRelayed.Inc()
-	var message = AblyMessage{
+	var message = LiveMessage{
 		ID:      m.Message.ID,
 		Content: m.Message.Content,
 	}
 	c.state.LiveMessage <- message
-	return c.ably.Publish(ctx, state.EventTypeDiscord, message)
+	return nil
 }
 
 func (c *Client) handleMessageDelete(
@@ -87,11 +87,11 @@ func (c *Client) handleMessageDelete(
 		return nil
 	}
 	messagesRelayed.Inc()
-	var message = AblyMessage{
+	var message = LiveMessage{
 		ID: m.Message.ID,
 	}
 	c.state.LiveMessage <- message
-	return c.ably.Publish(ctx, state.EventTypeDiscord, message)
+	return nil
 }
 
 func (c *Client) ignoreMessage(m *discordgo.Message) bool {

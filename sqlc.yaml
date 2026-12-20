@@ -14,4 +14,4 @@ sql:
           - column: "puzzles.status"
             go_type: "github.com/emojihunt/emojihunt/state/status.Status"
           - column: "changelog.kind"
-            go_type: "github.com/emojihunt/emojihunt/state/status.AblyKind"
+            go_type: "github.com/emojihunt/emojihunt/state/status.SyncKind"

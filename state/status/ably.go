@@ -1,8 +1,8 @@
 package status
 
-type AblyKind string
+type SyncKind string
 
 const (
-	AblyKindUpsert AblyKind = "upsert"
-	AblyKindDelete AblyKind = "delete"
+	SyncKindUpsert SyncKind = "upsert"
+	SyncKindDelete SyncKind = "delete"
 )
