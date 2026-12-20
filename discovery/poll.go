@@ -140,29 +140,11 @@ reconnect:
 	}
 }
 
-// TODO: make this an option
-var roundSuffix = regexp.MustCompile(`\s+\(\d+\)$`)
+// The 2026 hunt had puzzle counts in the round header (e.g. "Hyperbolic Space
+// (25)"). Let's strip anything in parentheses at the end.
+var puzzleCountSuffix = regexp.MustCompile(`\s+\(\d+\)$`)
 
 func (p *Poller) Scrape(ctx context.Context) (puz []state.ScrapedPuzzle, err error) {
-	puz, err = p.scrapeURL(ctx, p.puzzlesURL, "")
-	if err != nil {
-		return nil, err
-	}
-	tasksURL, err := url.Parse("https://puzzmon.world/research_tasks")
-	if err != nil {
-		log.Printf("discovery: failed to parse tasks URL: %v", err)
-		return puz, nil
-	}
-	puz2, err := p.scrapeURL(ctx, tasksURL, "[Task] ")
-	if err != nil {
-		log.Printf("discovery: failed to discover tasks: %v", err)
-		return puz, nil
-	}
-	puz = append(puz, puz2...)
-	return puz, nil
-}
-
-func (p *Poller) scrapeURL(ctx context.Context, targetURL *url.URL, namePrefix string) (puz []state.ScrapedPuzzle, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = xerrors.Errorf("panic: %w", r)
@@ -170,8 +152,8 @@ func (p *Poller) scrapeURL(ctx context.Context, targetURL *url.URL, namePrefix s
 	}()
 
 	// Download
-	log.Printf("discovery: scraping %q", targetURL.String())
-	req, err := http.NewRequestWithContext(ctx, "GET", targetURL.String(), nil)
+	log.Printf("discovery: scraping %q", p.puzzlesURL.String())
+	req, err := http.NewRequestWithContext(ctx, "GET", p.puzzlesURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -259,19 +241,15 @@ func (p *Poller) scrapeURL(ctx context.Context, targetURL *url.URL, namePrefix s
 		nameNode, puzzleListNode := pair[0], pair[1]
 		var roundBuf bytes.Buffer
 		collectText(nameNode, &roundBuf)
-		roundName := strings.TrimSpace(roundBuf.String())
-		// trim (8) puzzle count
-		roundName = roundSuffix.ReplaceAllString(roundName, "")
+
+		var roundName = strings.TrimSpace(roundBuf.String())
+		roundName = puzzleCountSuffix.ReplaceAllString(roundName, "")
 		roundName = strings.Title(roundName)
 
 		if puzzleListNode == nil {
 			continue
 		}
-		puzzleItemNodes := p.puzzleItemSelector.MatchAll(puzzleListNode)
-		// if len(puzzleItemNodes) == 0 {
-		// 	return nil, xerrors.Errorf("no puzzle item nodes found in puzzle list: %#v", puzzleListNode)
-		// }
-		for _, item := range puzzleItemNodes {
+		for _, item := range p.puzzleItemSelector.MatchAll(puzzleListNode) {
 			var puzzleBuf bytes.Buffer
 			collectText(item, &puzzleBuf)
 
@@ -288,9 +266,9 @@ func (p *Poller) scrapeURL(ctx context.Context, targetURL *url.URL, namePrefix s
 				return nil, xerrors.Errorf("could not find puzzle url for puzzle: %#v", item)
 			}
 
-			url := targetURL.ResolveReference(u).String()
+			url := p.puzzlesURL.ResolveReference(u).String()
 			puzzles = append(puzzles, state.ScrapedPuzzle{
-				Name:      namePrefix + strings.TrimSpace(puzzleBuf.String()),
+				Name:      strings.TrimSpace(puzzleBuf.String()),
 				RoundName: roundName,
 				PuzzleURL: url,
 			})
