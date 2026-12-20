@@ -18,23 +18,33 @@ import (
 type Client struct {
 	RestartDiscovery chan bool
 
-	discord *discord.Client
-	drive   *drive.Client
-	live    *live.Client
-	state   *state.Client
+	discord   *discord.Client
+	drive     *drive.Client
+	live      *live.Client
+	state     *state.Client
+	serverURL string
 
 	solvedCategories []string
 	sortLock         sync.Mutex
 }
 
+func ServerURL(prod bool) string {
+	if prod {
+		return "https://www.emojihunt.org"
+	} else {
+		return "http://localhost:3000"
+	}
+}
+
 func New(discord *discord.Client, drive *drive.Client, live *live.Client,
-	state *state.Client) *Client {
+	state *state.Client, prod bool) *Client {
 	return &Client{
 		RestartDiscovery: make(chan bool),
 		discord:          discord,
 		drive:            drive,
 		live:             live,
 		state:            state,
+		serverURL:        ServerURL(prod),
 	}
 }
 

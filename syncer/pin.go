@@ -12,8 +12,6 @@ import (
 	"golang.org/x/xerrors"
 )
 
-const ServerURL = "https://www.emojihunt.org"
-
 type DiscordPinFields struct {
 	RoundName  string
 	RoundEmoji string
@@ -91,7 +89,7 @@ func (c *Client) UpdateDiscordPin(ctx context.Context, fields DiscordPinFields) 
 			Name: "—",
 			Value: fmt.Sprintf(
 				"[Sheet](%s/%d)  ·  [Backup](https://docs.google.com/spreadsheets/d/%s)",
-				ServerURL, fields.PuzzleID, fields.SpreadsheetID,
+				c.serverURL, fields.PuzzleID, fields.SpreadsheetID,
 			),
 			Inline: true,
 		})

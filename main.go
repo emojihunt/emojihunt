@@ -64,7 +64,7 @@ func main() {
 
 	// Start internal engines
 	var live = live.New(*prod, discord, state)
-	var syncer = syncer.New(discord, drv, live, state)
+	var syncer = syncer.New(discord, drv, live, state, *prod)
 	var discovery = discovery.New(discord, state, syncer)
 
 	log.Printf("starting discord bots and handlers")
