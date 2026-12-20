@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"maps"
 	"net/http"
 	"time"
 
@@ -128,9 +129,7 @@ func (s *Server) handle(msg state.LiveMessage) {
 				delete(s.users, k)
 			}
 		}
-		for uid, user := range v.Users {
-			s.users[uid] = user
-		}
+		maps.Copy(s.users, v.Users)
 		for _, uid := range v.Delete {
 			delete(s.users, uid)
 		}

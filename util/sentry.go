@@ -3,6 +3,7 @@ package util
 import (
 	"log"
 	"os"
+	"slices"
 
 	"github.com/getsentry/sentry-go"
 	"github.com/labstack/echo/v4"
@@ -23,8 +24,8 @@ func SentryInit() {
 			}
 			for _, exception := range event.Exception {
 				if tr := exception.Stacktrace; tr != nil {
-					for i := len(tr.Frames) - 1; i >= 0; i-- {
-						log.Printf("\t%s:%d", tr.Frames[i].AbsPath, tr.Frames[i].Lineno)
+					for _, v := range slices.Backward(tr.Frames) {
+						log.Printf("\t%s:%d", v.AbsPath, v.Lineno)
 					}
 				}
 			}

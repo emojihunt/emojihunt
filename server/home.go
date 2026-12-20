@@ -16,7 +16,7 @@ func (s *Server) ListHome(c echo.Context) error {
 	for i, puzzle := range puzzles {
 		rawPuzzles[i] = puzzle.RawPuzzle()
 	}
-	return c.JSON(http.StatusOK, map[string]interface{}{
+	return c.JSON(http.StatusOK, map[string]any{
 		"change_id": changeID,
 		"puzzles":   rawPuzzles,
 		"rounds":    rounds,

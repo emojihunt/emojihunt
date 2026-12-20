@@ -77,7 +77,7 @@ func (c *Client) readSetting(ctx context.Context, key string) ([]byte, error) {
 	return data, err
 }
 
-func (c *Client) writeSetting(ctx context.Context, key string, value interface{}) error {
+func (c *Client) writeSetting(ctx context.Context, key string, value any) error {
 	data, err := json.MarshalIndent(&value, "", "")
 	if err != nil {
 		return xerrors.Errorf("setting marshal: %w", err)

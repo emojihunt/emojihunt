@@ -3,6 +3,7 @@ package discord
 import (
 	"context"
 	"log"
+	"maps"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/emojihunt/emojihunt/state"
@@ -66,9 +67,7 @@ func (c *Client) ListChannelsByID() map[string]*discordgo.Channel {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	var result = make(map[string]*discordgo.Channel)
-	for id, channel := range c.channelCache {
-		result[id] = channel
-	}
+	maps.Copy(result, c.channelCache)
 	return result
 }
 

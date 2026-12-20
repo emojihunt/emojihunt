@@ -33,7 +33,7 @@ func (b *EmojiNameBot) Handle(ctx context.Context, input *discord.CommandInput) 
 	}
 
 	for _, e := range emoji {
-		for _, hex := range strings.Split(e.Unified, "-") {
+		for hex := range strings.SplitSeq(e.Unified, "-") {
 			n, err := strconv.ParseInt(hex, 16, 32)
 			if err != nil {
 				return "", xerrors.Errorf("ParseInt in %x: %w", e.Unified, err)

@@ -307,7 +307,7 @@ func (p *Poller) OpenWebsocket(ctx context.Context) (*websocket.Conn, chan bool,
 		defer close(ch)
 
 		for {
-			var msg map[string]interface{}
+			var msg map[string]any
 			err := websocket.JSON.Receive(ws, &msg)
 			if err != nil {
 				log.Printf("discovery: ws error: %#v", err)
@@ -319,7 +319,7 @@ func (p *Poller) OpenWebsocket(ctx context.Context) (*websocket.Conn, chan bool,
 					// Custom authentication protocol from 2025
 					subid := make([]byte, 8)
 					rand.Read(subid)
-					data, err := json.Marshal(map[string]interface{}{
+					data, err := json.Marshal(map[string]any{
 						"rpc":     1,
 						"method":  "sub",
 						"subId":   hex.EncodeToString(subid),

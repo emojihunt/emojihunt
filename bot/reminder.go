@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/bwmarrin/discordgo"
@@ -60,7 +61,8 @@ func (b *ReminderBot) Handle(ctx context.Context, input *discord.CommandInput) (
 			"the puzzle tracker to set a reminder.", nil
 	}
 
-	msg := ":calendar_spiral: Reminders:\n"
+	var msg strings.Builder
+	msg.WriteString(":calendar_spiral: Reminders:\n")
 	for _, puzzle := range puzzles {
 		suffix := ""
 		if time.Now().After(puzzle.Reminder) {
@@ -68,14 +70,14 @@ func (b *ReminderBot) Handle(ctx context.Context, input *discord.CommandInput) (
 		} else if time.Until(puzzle.Reminder) > 72*time.Hour {
 			suffix = " (warning: in more than 3 days?!)"
 		}
-		msg += fmt.Sprintf(
+		msg.WriteString(fmt.Sprintf(
 			" • %s @ %s ET%s\n",
 			puzzle.Name,
 			puzzle.Reminder.In(huntyet.BostonTime).Format("Mon 3:04 PM"),
 			suffix,
-		)
+		))
 	}
-	return msg, nil
+	return msg.String(), nil
 }
 
 func (b *ReminderBot) worker(main context.Context) {

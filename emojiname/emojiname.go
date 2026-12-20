@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"math/rand"
+	"slices"
 	"strings"
 	"time"
 
@@ -24,12 +25,7 @@ type Emoji struct {
 }
 
 func contains(haystack []string, needle string) bool {
-	for _, item := range haystack {
-		if item == needle {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(haystack, needle)
 }
 
 func (e *Emoji) weight() float64 {
@@ -65,7 +61,7 @@ func RandomEmoji(n int) ([]*Emoji, error) {
 		totalWeight += e.weight()
 	}
 
-	for i := 0; i < n; i++ {
+	for i := range n {
 		r := rng.Float64() * totalWeight
 		for _, e := range allEmoji {
 			w := e.weight()

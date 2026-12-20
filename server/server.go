@@ -77,7 +77,7 @@ func Start(ctx context.Context, prod bool, discord *discord.Client,
 	e.HTTPErrorHandler = s.ErrorHandler
 
 	e.GET("/", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{
+		return c.JSON(http.StatusOK, map[string]any{
 			"instance":   os.Getenv("FLY_MACHINE_VERSION"),
 			"status":     "healthy",
 			"sync_queue": len(s.state.PuzzleRoundChange),

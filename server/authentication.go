@@ -92,7 +92,7 @@ func (s *Server) oauth2TokenExchange(code, redirectURI string) (string, error) {
 	}
 	defer resp.Body.Close()
 
-	var data map[string]interface{}
+	var data map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
 		return "", err
 	} else if raw, ok := data["access_token"]; !ok {

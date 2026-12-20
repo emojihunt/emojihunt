@@ -142,10 +142,10 @@ func main() {
 	s.echo.GET("/", func(c echo.Context) error {
 		s.mutex.Lock()
 		defer s.mutex.Unlock()
-		return c.JSON(http.StatusOK, map[string]interface{}{
+		return c.JSON(http.StatusOK, map[string]any{
 			"instance": os.Getenv("FLY_MACHINE_VERSION"),
 			"status":   "healthy",
-			"websocket": map[string]interface{}{
+			"websocket": map[string]any{
 				"rx": len(s.clients),
 				"tx": s.server,
 			},

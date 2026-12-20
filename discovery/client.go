@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/emojihunt/emojihunt/discord"
@@ -216,17 +217,18 @@ func (c *Client) handleDiscoveredRound(ctx context.Context, round db.DiscoveredR
 			return err
 		}
 
-		msg := fmt.Sprintf("```*** ❓ NEW ROUND: \"%s\" ***\n\n", round.Name)
+		var msg strings.Builder
+		msg.WriteString(fmt.Sprintf("```*** ❓ NEW ROUND: \"%s\" ***\n\n", round.Name))
 		for _, puzzle := range puzzles {
-			msg += fmt.Sprintf("%s\n%s\n\n", puzzle.Name, puzzle.PuzzleURL)
+			msg.WriteString(fmt.Sprintf("%s\n%s\n\n", puzzle.Name, puzzle.PuzzleURL))
 		}
-		msg += "Reminder: use `/qm discovery pause` to stop the bot.\n\n"
-		msg += fmt.Sprintf(
+		msg.WriteString("Reminder: use `/qm discovery pause` to stop the bot.\n\n")
+		msg.WriteString(fmt.Sprintf(
 			"```\n%s please react to pick an emoji for this round\n",
 			c.discord.QMRole.Mention(),
-		)
+		))
 
-		id, err := c.discord.ChannelSend(c.discord.QMChannel, msg)
+		id, err := c.discord.ChannelSend(c.discord.QMChannel, msg.String())
 		if err != nil {
 			return err
 		}

@@ -14,7 +14,7 @@ var hues = loadHues()
 func loadHues() map[string]uint8 {
 	var hues = make(map[string]uint8)
 
-	var data [][]interface{}
+	var data [][]any
 	err := json.Unmarshal(hueData, &data)
 	if err != nil {
 		panic(xerrors.Errorf("loadHues unmarshal: %w", err))
