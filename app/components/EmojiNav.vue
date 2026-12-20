@@ -8,7 +8,7 @@ const url = useRequestURL();
 const { puzzleCount, solvedPuzzleCount, ordering } = usePuzzles();
 
 // Navigate to anchors without changing the fragment
-let lastTimeout: NodeJS.Timeout;
+let lastTimeout: number;
 const goto = (e: MouseEvent, round: AnnotatedRound) => {
   e.preventDefault();
   e.stopPropagation();

@@ -1,10 +1,9 @@
-import type { UseFetchOptions } from "#app";
 import type { FetchError } from "ofetch";
 import type { Ref } from "vue";
 
 export default function <T>(
   url: string,
-  opts?: UseFetchOptions<T>,
+  opts?: Parameters<typeof useFetch<T>>[1],
 ): Promise<{
   data: Ref<T | null>;
   error: Ref<FetchError | null>;
