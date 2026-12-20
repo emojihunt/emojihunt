@@ -6,12 +6,9 @@ const { puzzles, rounds } = usePuzzles();
 const puzzle = puzzles.get(id)!;
 const hue = computed(() => rounds.get(puzzle.round)?.hue || 0);
 
-// Puzzle is filterable (hidden when priority mode is on) if:
-// - It's a task (name starts with '[Task] '), OR
-// - It's solved (has an answer)
-const isFilterable = computed(() => {
-  return puzzle.name.startsWith('[Task] ') || !!puzzle.answer;
-});
+// A puzzle is shown in priority mode if it's round is shown *and*...
+// - it's unsolved (does not have an answer)
+const isPriority = computed(() => !puzzle.answer);
 
 const row = useTemplateRef("row");
 defineExpose({
@@ -27,7 +24,7 @@ defineExpose({
 </script>
 
 <template>
-  <span ref="row" class="puzzle" :data-puzzle="id" :class="isFilterable && 'filterable'">
+  <span ref="row" class="puzzle" :data-puzzle="id" :class="!isPriority && 'filterable'">
     <PuzzleButtons :id />
     <span class="data">
       <PuzzleName :id @edit="() => emit('edit')" />
