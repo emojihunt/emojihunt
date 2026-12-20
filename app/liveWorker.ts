@@ -23,9 +23,8 @@ let backoff = 1500;
 // generates a UUID, takes a lock with that ID, then sends us the ID. When we
 // succeed in acquiring the same lock, the client must be dead.
 //
-type AbstractPort = MessagePort | DedicatedWorkerGlobalScope;
-const ports: Map<string, [AbstractPort, number | null]> = new Map();
-const unicast = (p: AbstractPort, m: LiveWorkerMessage) => p.postMessage(m);
+const ports: Map<string, [MessagePort, number | null]> = new Map();
+const unicast = (p: MessagePort, m: LiveWorkerMessage) => p.postMessage(m);
 const broadcast = (m: LiveWorkerMessage) => ports.forEach(([p, _]) => p.postMessage(m));
 const broadcastHome = (m: LiveWorkerMessage) => (
   ports.forEach(([p, z]) => (z === null) && p.postMessage(m))
@@ -42,30 +41,19 @@ self.addEventListener("connect", (e: any) => {
   }
 });
 
-// Fallback: can be run as a non-shared Worker, for Chrome for Android.
-self.addEventListener("message", (e: MessageEvent<StatusMessage>) =>
-  handleStatusMessage(e, null)
-);
-
-const handleStatusMessage = (e: MessageEvent<StatusMessage>, port_: MessagePort | null) => {
+const handleStatusMessage = (e: MessageEvent<StatusMessage>, port: MessagePort) => {
   const { event, id, puzzle } = e.data;
   switch (event) {
     case "start":
-      let port: AbstractPort;
-      if (port_) {
-        console.log(`[${id}] Joined`);
-        navigator.locks.request(id, () => {
-          ports.delete(id);
-          if (activity.delete(id)) {
-            activityChanged = true;
-          }
-          console.log(`[${id}] Left`);
-        });
-        port = port_;
-      } else { // dedicated worker fallback
-        console.log("Worker launched in dedicated scope");
-        port = self as DedicatedWorkerGlobalScope;
-      }
+      console.log(`[${id}] Joined`);
+      navigator.locks.request(id, () => {
+        ports.delete(id);
+        if (activity.delete(id)) {
+          activityChanged = true;
+        }
+        console.log(`[${id}] Left`);
+      });
+
       ports.set(id, [port, e.data.puzzle]);
       unicast(port, { event: "_", state });
       rewind.forEach(data => unicast(port, { event: "sync", data }));

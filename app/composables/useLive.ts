@@ -1,5 +1,4 @@
 import LiveSharedWorker from "~/liveWorker?sharedworker";
-import LiveDedicatedWorker from "~/liveWorker?worker";
 import type {
   LiveWorkerMessage, DiscordMessage, SettingsMessage, SyncMessage,
   SheetsMessage, UsersMessage,
@@ -75,23 +74,14 @@ export default function (
     let port: Worker | MessagePort;
 
     // SharedWorker is only available on the client...
-    if (typeof SharedWorker === "undefined") {
-      // ...and isn't available in Chrome for Android.
-      const worker = new LiveDedicatedWorker({ name: "🌊🎨🎡 ·⚡⚡" });
-      worker.addEventListener("message", onMessage);
-      worker.addEventListener("error", onError);
-      worker.postMessage({ event: "start", id, puzzle });
-      port = worker;
-    } else {
-      const worker = new LiveSharedWorker({ name: "🌊🎨🎡 ·⚡⚡" });
-      worker.port.addEventListener("message", onMessage);
-      worker.port.addEventListener("error", onError);
-      worker.port.start();
-      port = worker.port;
-      navigator.locks.request(id, () => new Promise(() =>
-        worker.port.postMessage({ event: "start", id, puzzle })
-      ));
-    }
+    const worker = new LiveSharedWorker({ name: "🌊🎨🎡 ·⚡⚡" });
+    worker.port.addEventListener("message", onMessage);
+    worker.port.addEventListener("error", onError);
+    worker.port.start();
+    port = worker.port;
+    navigator.locks.request(id, () => new Promise(() =>
+      worker.port.postMessage({ event: "start", id, puzzle })
+    ));
 
     // Activity tracking. Times are stored in milliseconds since page load
     // (digits after the decimal point are microseconds). Get current value with
