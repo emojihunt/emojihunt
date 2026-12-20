@@ -95,7 +95,7 @@ func main() {
 
 	// Debug Server
 	// - http://localhost:7070/debug/pprof/goroutine?debug=2
-	// - http://localhost:607070670700/metrics
+	// - http://localhost:7070/metrics
 	http.Handle("/metrics", promhttp.Handler())
 	go http.ListenAndServe(":7070", nil)
 
