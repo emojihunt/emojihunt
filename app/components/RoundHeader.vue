@@ -21,15 +21,6 @@ watchEffect(() => {
   titles.value?.classList.add("ready");
 });
 
-let registered = false;
-const observer = inject(ObserverKey);
-watchEffect(() => {
-  if (!registered && observer?.value && titles.value) {
-    observer.value.observe(titles.value);
-    registered = true;
-  }
-});
-
 const copy = async (): Promise<void> => {
   const puzzles = ordering.value.find((r) => r.id === id)?.puzzles || [];
   if (!puzzles.length) {
@@ -269,11 +260,5 @@ button:hover {
 .titles {
   /* fallback: avoid flicker when scrolling at medium speed */
   transition: visibility 0.025s;
-}
-
-.titles.stuck {
-  color: white !important;
-  /* cover up the previous round's titles */
-  text-shadow: oklch(30% 0 0deg) 0 0 5px;
 }
 </style>

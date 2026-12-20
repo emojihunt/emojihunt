@@ -18,18 +18,8 @@ const { ordering, puzzleCount } = await initializePuzzles(null);
 
 // It doesn't look great when the round headers stack up on top of one another.
 // We want each round header to disappear when it's covered by the next. Use CSS
-// scroll-linked animations if supported and fall back to IntersectionObserver
-// if not.
+// scroll-linked animations for this (now supported everywhere).
 const timelines = [...Array(50).keys()].map((i) => timelineFromSequence(i)).join(", ");
-const observer = ref<IntersectionObserver>();
-const observerLastJump = ref(0);
-provide(ObserverKey, observer);
-onMounted(() => {
-  if (!CSS.supports("view-timeline", "--test")) {
-    console.log("Falling back to IntersectionObserver...");
-    observer.value = useStickyIntersectionObserver(76, observerLastJump);
-  }
-});
 
 // We don't update the hash, so strip it from the URL on page load.
 onMounted(() => document.location.hash && history.pushState(
@@ -38,14 +28,7 @@ onMounted(() => document.location.hash && history.pushState(
 
 const header = useTemplateRef<any>("header");
 const filter = computed(() => !!header.value?.filter);
-watch(filter, () => {
-  window.scrollTo({ top: 0 });
-  if (observer.value) {
-    document.querySelectorAll(".stuck")
-      .forEach((e) => e.classList.remove("stuck"));
-    observerLastJump.value = Date.now();
-  }
-});
+watch(filter, () =>  window.scrollTo({ top: 0 }));
 
 const table = useTemplateRef("table");
 const welcome = useTemplateRef("welcome");
