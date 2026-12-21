@@ -8,7 +8,7 @@ import { Picker, EmojiIndex } from "emoji-mart-vue-fast/src";
 //  3. npm install && node scripts/build-data.js
 //  4. Data is in data/all.json
 //
-// Current version: Unicode 16.0 (emoji-datasource 16.0.0)
+// Current version: Unicode 18.0 (emoji-datasource 18.0.0 (from PR))
 //
 import emojifile from "~/assets/emojimart.json";
 
@@ -16,7 +16,7 @@ import emojifile from "~/assets/emojimart.json";
 //
 // Remember to also update emojiname/emoji-hues.json.
 //
-// Current version: Unicode 16.0
+// Current version: Unicode 18.0
 //
 import emojihues from "~/assets/emoji-hues.json";
 

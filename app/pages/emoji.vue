@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Current: Unicode 16.0
+// Current: Unicode 18.0
 // Update URL: https://github.com/googlefonts/emoji-metadata
 import data from "~/assets/emoji-metadata.json";
 

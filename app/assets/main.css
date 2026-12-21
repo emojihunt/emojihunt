@@ -38,11 +38,11 @@
    *
    *     fonttools ttLib Noto-COLRv1.ttf --flavor woff2 -o Noto-COLRv1.woff2
    *
-   * Current version: Unicode 16.0
+   * Current version: Unicode 18.0
    *
    * [0] https://caniuse.com/colr-v1
    * [1] https://stackoverflow.com/q/78008226
-   * [2] https://github.com/googlefonts/noto-emoji/blob/main/fonts/Noto-COLRv1.ttf
+   * [2] https://github.com/googlefonts/noto-emoji/blob/main/2D/fonts/Noto-COLRv1.ttf
    */
   font-family: "Noto Color Emoji";
   font-style: normal;
