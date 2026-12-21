@@ -62,6 +62,8 @@ func (s *Server) Transmit(c echo.Context) error {
 		return err
 	}
 	defer ws.Close()
+	c.Response().Status = http.StatusSwitchingProtocols // for metrics
+	c.Response().Committed = true
 
 	erg, ctx := errgroup.WithContext(c.Request().Context())
 	ws.SetReadDeadline(time.Now().Add(client.PongWait))

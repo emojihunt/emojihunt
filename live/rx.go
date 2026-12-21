@@ -92,6 +92,8 @@ func (s *Server) Receive(c echo.Context) error {
 		return err
 	}
 	defer ws.Close()
+	c.Response().Status = http.StatusSwitchingProtocols // for metrics
+	c.Response().Committed = true
 
 	// We have to return errors over the socket rather than via HTTP status codes
 	// because the browser doesn't expose those :(

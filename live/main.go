@@ -129,7 +129,17 @@ func main() {
 
 	s.echo.HideBanner = true
 	s.echo.Use(util.SentryMiddleware)
-	s.echo.Use(echoprometheus.NewMiddleware("echo"))
+	s.echo.Use(echoprometheus.NewMiddlewareWithConfig(echoprometheus.MiddlewareConfig{
+		Subsystem: "echo",
+		AfterNext: func(c echo.Context, err error) {
+			if c.IsWebSocket() {
+				log.Printf("status=%d committed=%t err=%T: %v",
+					c.Response().Status,
+					c.Response().Committed,
+					err, err)
+			}
+		},
+	}))
 	s.echo.Use(middleware.RecoverWithConfig(middleware.RecoverConfig{
 		DisablePrintStack: true,
 	}))
